@@ -256,12 +256,21 @@
   function isPhoneDrawer(){return !!document.querySelector('.app-shell.phone-drawer-enabled');}
   function phoneMarkerOffset(){
     if(!isPhoneDrawer())return [0,0];
-    const width=$('mapSection').getBoundingClientRect().width;
-    // A hidden drawer can report its old parent width before it opens.
-    // Compute from phone-specific CSS rules instead so selection is accurate.
+    const section=$('mapSection'), bounds=section.getBoundingClientRect();
+    const width=bounds.width;
+    if(!width)return [0,0];
     const landscape=window.matchMedia('(orientation: landscape)').matches;
-    const panelWidth=Math.min(width*(landscape?.49:.68),landscape?420:340);
-    return [Math.round(Math.min(width-45,panelWidth)/2),0];
+    // Selection can precede opening the drawer. Its translated rectangle is not
+    // its final position; offsetWidth (or the CSS width when hidden) is stable.
+    const panelWidth=$('infoPanel').offsetWidth||Math.min(width*(landscape?.49:.68),landscape?420:340);
+    const left=Math.max(0,Math.min(width,panelWidth));
+    const controls=section.querySelector('.globe-controls');
+    const rect=controls?.getBoundingClientRect();
+    const controlLeft=rect?.width>0?Math.max(0,Math.min(width,rect.left-bounds.left)):width;
+    // In very compact landscape the controls form a bottom row. If they leave
+    // no usable horizontal gap, center above that row instead of behind the drawer.
+    const right=controlLeft>left && (!landscape||controlLeft-left>=40)?controlLeft:width;
+    return [Math.round((left+right-width)/2),0];
   }
   function recenterAfterDrawer(place){
     if(viewMode==='cesium'){window.SKY_SURFER_CESIUM?.recenter(place,false);return;}
@@ -484,7 +493,7 @@
   });
   window.SKY_SURFER_MAP={
     refresh:()=>{updateMarkers();window.SKY_SURFER_CESIUM?.refresh();},select:place=>{select(place);},setMode,
-    phoneViewportChanged,recenterAfterDrawer,
+    phoneViewportChanged,recenterAfterDrawer,phoneMarkerOffset,
     getView:()=>({mode:viewMode,basemapMode,zoom:map?.getZoom(),center:map?.getCenter(),ready:mapReady}),
     getTileStats:()=>({library:'MapLibre GL JS',style:tileModeLabels[basemapMode],ready:mapReady,failed:mapFailed,errorType:lastErrorType,error:lastError,report:browserReport()})
   };

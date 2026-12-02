@@ -59,7 +59,11 @@
     const landscape=matchMedia('(orientation: landscape)').matches;
     const panel=Math.min(w*(landscape?.49:.68),landscape?420:340);
     const halfWidth=height*Math.tan((camera.frustum.fovy||Math.PI/3)/2)*w/h;
-    camera.moveLeft(halfWidth*panel/w);};
+    // Use the same screen-space target as the flat map on actual phone drawers.
+    // Preserve the previous framing on other narrow/coarse-pointer viewports.
+    const dx=document.querySelector('.app-shell.phone-drawer-enabled')
+      ? (window.SKY_SURFER_MAP?.phoneMarkerOffset?.()[0]??panel/2):panel/2;
+    camera.moveLeft(2*halfWidth*dx/w);};
   if(animate)camera.flyTo({destination,orientation,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1.3,complete:shift});
   else{camera.setView({destination,orientation});shift();}
  }
