@@ -296,7 +296,7 @@
   function moveToSelected(place,withDrawer=true){
     if(!place||viewMode!=='satellite'||!mapReady||!map)return;
     map.stop();
-    const zoom=map.getZoom();const destinationZoom=zoom<7?11.5:zoom;
+    const zoom=map.getZoom();const destinationZoom=Math.max(isPhoneDrawer()?16.5:17,zoom);
     const start=map.getCenter();let lng=place.lng;
     while(lng-start.lng>180)lng-=360;
     while(lng-start.lng< -180)lng+=360;

@@ -44,6 +44,11 @@
  $('cesiumBuildingsToggle').onclick=()=>{if(active&&!compatibilityMode)setGeometryEnabled(!geometryEnabled);};
  function updateCompatibilityButton(){updateGeometryButton();const button=$('cesiumCompatibility');button.textContent=compatibilityMode?'Restore full imagery':'Use compatibility imagery';button.setAttribute('aria-pressed',String(compatibilityMode));}
  $('cesiumCompatibility').onclick=()=>{if(!viewer)return;compatibilityMode=!compatibilityMode;updateCompatibilityButton();if(compatibilityMode){clearOam();buildings?.clear();photomesh?.clear();}updateRegions(window.Cesium);viewer.scene.requestRender?.();log('Compatibility imagery '+(compatibilityMode?'enabled (bundled Earth only)':'disabled'));};
+ // Site-level focus: stay inside the existing building-streaming thresholds on desktop and phones.
+ function selectionHeight(current=Infinity){
+  const target=isPhone()?1000:800;
+  return Math.max(250,Math.min(target,Number.isFinite(current)?current:target));
+ }
  function move(place,height,offset=true,animate=true){
   if(!viewer||!active||!place)return;const C=window.Cesium;const camera=viewer.camera;
   camera.cancelFlight();viewer.resize();
@@ -63,7 +68,7 @@
   viewer.camera.setView({destination:C.Cartesian3.fromDegrees(-25,25,22000000),orientation:{heading:0,pitch:-Math.PI/2,roll:0},...(C.Matrix4?{endTransform:C.Matrix4.IDENTITY}:{})});
   updateRegions(C);viewer.scene.requestRender?.();}
  function refresh(){if(!viewer)return;const visible=new Set((window.SKY_SURFER_APP?.getFiltered?.()||places).map(p=>p.id));for(const [id,e] of markerEntities){e.show=visible.has(id);e.billboard.scale=selected?.id===id?1.14:1;}}
- function select(place){selected=place;if(place&&active&&document.querySelector('.app-shell')?.classList.contains('phone-drawer-enabled'))activationFocus=place;refresh();if(active&&viewer&&place)move(place,Math.max(250,Math.min(18000,viewer.camera.positionCartographic.height)),true);}
+ function select(place){selected=place;if(place&&active&&document.querySelector('.app-shell')?.classList.contains('phone-drawer-enabled'))activationFocus=place;refresh();if(active&&viewer&&place)move(place,selectionHeight(viewer.camera.positionCartographic.height),true);}
  function setupMarkers(C){
   const image=new URL('assets/marian-apparition-pin.svg',document.baseURI).href;
   // Match the Standard Globe's screen-facing pin with its tip at a fixed map
@@ -296,7 +301,7 @@
   if(creditDisplay?.addStaticCredit){creditDisplay.addStaticCredit(new C.Credit('NASA Earth Observatory — Blue Marble Next Generation',false));if(window.MutationObserver){meshNode.classList.add('credit-in-lightbox');new MutationObserver(syncMeshCredit).observe(meshNode,{childList:true,characterData:true,subtree:true});}}
   const nativeCreditLink=host.querySelector?.('.cesium-credit-expand-link');if(nativeCreditLink){nativeCreditLink.setAttribute('aria-label','Map imagery and 3D data credits');nativeCreditLink.title='Map credits';}
   status('Viewer created. Imagery is streaming.');
-  if(active&&(selected||activationFocus))move(selected||activationFocus,18000,!!selected);
+  if(active&&(selected||activationFocus))move(selected||activationFocus,selectionHeight(),!!selected);
   // The base is already installed; network layers are overlays only.
   try{const provider=protect(new C.UrlTemplateImageryProvider({url:EOX,tilingScheme:new C.WebMercatorTilingScheme(),maximumLevel:14,credit:new C.Credit('EOxCloudless by EOX IT Services GmbH (modified Copernicus Sentinel data 2016), CC BY 4.0',false),enablePickFeatures:false}));tileErrors(provider,'EOX');eox=viewer.imageryLayers.addImageryProvider(provider);eox.show=!isPhone()&&!compatibilityMode;}catch(e){log('EOX setup failed: '+e.message);}
   configureRegions(C);
@@ -308,7 +313,7 @@
  }
  function setActive(value,phoneFocus=null){active=value;activationFocus=value?phoneFocus:null;host.hidden=!value;updateGeometryButton();if(!value){keyboardNav?.stop();mobileWorld?.hide();planets?.hide();if(viewer){clearOam();buildings?.clear();photomesh?.clear();previousCamera=null;lastMotion=0;viewer.camera.cancelFlight();viewer.useDefaultRenderLoop=false;}return;}
   selected=window.SKY_SURFER_APP?.getSelected?.()||null;
-  if(viewer){viewer.useDefaultRenderLoop=true;requestAnimationFrame(()=>{if(active){viewer.resize();refresh();updateRegions(window.Cesium);const focus=selected||activationFocus;if(focus)move(focus,Math.max(250,Math.min(18000,viewer.camera.positionCartographic.height)),!!selected);}});}else start();
+  if(viewer){viewer.useDefaultRenderLoop=true;requestAnimationFrame(()=>{if(active){viewer.resize();refresh();updateRegions(window.Cesium);const focus=selected||activationFocus;if(focus)move(focus,selectionHeight(viewer.camera.positionCartographic.height),!!selected);}});}else start();
  }
  if(window.ResizeObserver){const observer=new ResizeObserver(()=>{if(active&&viewer)viewer.resize();});observer.observe(host);}
  window.SKY_SURFER_CESIUM={setActive,select,refresh,reset:world,setGeometryEnabled,getGeometryEnabled:()=>geometryEnabled,
