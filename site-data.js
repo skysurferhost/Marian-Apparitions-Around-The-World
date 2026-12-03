@@ -1,5 +1,6 @@
 window.SKY_SURFER_DATA = {
   "project": "Sky Surfer | Marian Apparitions Map",
+  "feastDayMode": "auto",
   "locations": [
     {
       "id": "mymaps-our-lady-of-fatima",
@@ -20,6 +21,14 @@ window.SKY_SURFER_DATA = {
         {
           "name": "Shrine of Fátima — Places of the Apparitions",
           "url": "https://www.santuario-fatima.pt/en/pages/places-of-the-apparitions"
+        }
+      ],
+      "feastDays": [
+        {
+          "kind": "fixed",
+          "month": 5,
+          "day": 13,
+          "region": ""
         }
       ],
       "geo": {
@@ -82,6 +91,14 @@ window.SKY_SURFER_DATA = {
           "url": "https://www.vatican.va/news_services/liturgy/saints/ns_lit_doc_20020731_juan-diego_en.html"
         }
       ],
+      "feastDays": [
+        {
+          "kind": "fixed",
+          "month": 12,
+          "day": 12,
+          "region": ""
+        }
+      ],
       "geo": {
         "city": "Mexico City",
         "state": "Mexico City",
@@ -132,6 +149,14 @@ window.SKY_SURFER_DATA = {
           "url": "https://www.lourdes-france.com/en/recognition-of-the-apparitions/"
         }
       ],
+      "feastDays": [
+        {
+          "kind": "fixed",
+          "month": 2,
+          "day": 11,
+          "region": ""
+        }
+      ],
       "geo": {
         "city": "Lourdes",
         "state": "Occitanie",
@@ -172,6 +197,14 @@ window.SKY_SURFER_DATA = {
       "displayName": "Our Lady of Mount Carmel – 1251",
       "listOrder": 9999,
       "sourceReferences": [],
+      "feastDays": [
+        {
+          "kind": "fixed",
+          "month": 7,
+          "day": 16,
+          "region": ""
+        }
+      ],
       "geo": {
         "city": "Aylesford",
         "state": "Kent",

@@ -171,6 +171,7 @@ def main():
         p['listOrder']=cfg.get('list_order',9999)
         p['sourceReferences']=[src for src in cfg.get('source_references',[]) if isinstance(src,dict) and isinstance(src.get('name'),str) and isinstance(src.get('url'),str) and src['url'].startswith('https://')]
         p['geo']=geo.get(ident,{})
+        p['feastDays']=cfg.get('feast_days', [])
         p['isNew'],p['newUntil']=new_info(ident)
         p['searchText']=' '.join([p['name'],p['displayName'],str(p.get('year') or ''),p['description'],p.get('region',''),p.get('source',''),str(p['lat']),str(p['lng'])] + [str(v) for v in p['geo'].values() if isinstance(v,str)] + [str(v) for v in p['geo'].get('keywords',[])] + [str(f) for f in assigned])
         p['media']=[]
@@ -221,7 +222,9 @@ def main():
         if item.name not in {Path(x).name for x in manifest.values()}:item.unlink()
     (ROOT/'download-manifest.js').write_text('window.SKY_SURFER_DOWNLOAD_MANIFEST = '+json.dumps(manifest,indent=2,ensure_ascii=False)+';\n',encoding='utf-8')
     BINDINGS.write_text(json.dumps(mapped,indent=2,ensure_ascii=False)+'\n',encoding='utf8')
-    OUT.write_text('window.SKY_SURFER_DATA = '+json.dumps({'project':'Sky Surfer | Marian Apparitions Map','locations':places},indent=2,ensure_ascii=False)+';\n',encoding='utf8')
+    feast_meta_path=ROOT / 'editor-metadata.json'
+    feast_meta=json.loads(feast_meta_path.read_text(encoding='utf8')) if feast_meta_path.exists() else {}
+    OUT.write_text('window.SKY_SURFER_DATA = '+json.dumps({'project':'Sky Surfer | Marian Apparitions Map','feastDayMode':feast_meta.get('feast_day_mode','auto'),'locations':places},indent=2,ensure_ascii=False)+';\n',encoding='utf8')
     print('\nUpdated',len(places),'unique locations from',', '.join(path.name for path,_ in SOURCES if path.exists()))
     for p in places:print(' -',p['name'],f'({len(p["media"])} media pages) [{p["source"]}]')
     print('Wrote',OUT.name,'and',BINDINGS.name)
