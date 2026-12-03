@@ -3,6 +3,13 @@
   'use strict';
   const D = window.SKY_SURFER_DATA || {locations:[]};
   const locations = D.locations || [];
+  /* Feast Day directory v9.15 */
+  const F=window.SSFeast, feastEnabled=F.enabled(D.feastDayMode??D.feastDayEnabled,locations);
+  const feastYear=()=>new Date().getFullYear();
+  const feastEntries=ps=>F.entries(ps,undefined,feastYear());
+  function feastMatch(p,q,original){return feastEnabled&&F.dateQuery(q)?F.matches(p.feastDays,q):original||(feastEnabled&&F.matches(p.feastDays,q));}
+  function feastSub(p){return F.list(p.feastDays).map(x=>F.label(x)).join(' • ');}
+
   const $ = id => document.getElementById(id);
   const clamp = (v,min,max)=>Math.min(max,Math.max(min,v));
   const state = {search:'',selected:null,viewerMode:'image',pointer:null,justDragged:false,mediaIndex:0,mediaZoom:1,mediaPanX:0,mediaPanY:0,stageDragging:false,stagePointer:null,pinching:false,pinchStart:0,pinchZoom:1};
@@ -116,7 +123,8 @@
   // The search still filters both browse modes against the same apparition records.
   function filtered() {
     const query=state.search.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    const visible=locations.filter(p=>!query||(p.searchText||`${p.name} ${p.description||''}`).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(query));
+    const visible=locations.filter(p=>!query||feastMatch(p,query,(p.searchText||`${p.name} ${p.description||''}`).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(query)));
+    if(directoryBrowseMode==='feast')return [...new Map(feastEntries(visible).map(e=>[e.p.id,e.p])).values()];
     if(directoryBrowseMode==='timeline'){
       return visible.sort((a,b)=>(chronologicalYear(a)??Number.MAX_SAFE_INTEGER)-(chronologicalYear(b)??Number.MAX_SAFE_INTEGER)||countryCollator.compare(a.name,b.name));
     }
@@ -145,6 +153,7 @@
       const name=document.createElement('span');name.className='place-name';name.textContent=p.displayName || p.name;
       if(showNewLabel(p)) name.append(makeNewLabel(p));
       const sub=document.createElement('span');sub.className='place-sub';sub.textContent=([p.geo?.city,p.geo?.state,p.geo?.country].filter(Boolean).join(', ') || p.region || 'Marian apparition');
+      if(feastEnabled&&feastSub(p))sub.textContent+=' · '+feastSub(p);
       const chev=document.createElement('span');chev.className='place-chevron';chev.textContent='›';
       info.append(name,sub);btn.append(index,info,chev);btn.addEventListener('click',()=>selectLocation(p,true));container.append(btn);
     }
@@ -208,7 +217,7 @@
   function expireNewLabels(){for(const tag of document.querySelectorAll('.apparition-new-label[data-new-until]'))if(Date.now()>=Number(tag.dataset.newUntil))tag.remove();}
   setInterval(expireNewLabels,30000);
   document.addEventListener('visibilitychange',expireNewLabels);
-  function directoryItem(place, chronological=false){
+  function directoryItem(place, chronological=false, feastEntry=null){
     /* Published NEW indicator */
     const item=document.createElement('button');item.type='button';item.className='directory-place';
     item.setAttribute('aria-label',`Show ${place.displayName||place.name} on the map and open details`);
@@ -219,17 +228,18 @@
     const location=document.createElement('span');location.className='directory-place-sub';
     if(chronological) appendLocationWithFlag(location,place.geo,place.region||'');
     else location.textContent=[place.geo?.city,place.geo?.state,place.geo?.country].filter(Boolean).join(', ')||place.region||'';
+    if(feastEnabled){const dates=feastEntry?.v?[feastEntry.v]:F.list(place.feastDays);if(dates.length){const dateLine=document.createElement('span');dateLine.className='directory-feast-date';dateLine.textContent=dates.map(v=>F.label(v)).join(' • ');info.append(title,location,dateLine);if(feastEntry?.v){const r=F.relative(feastEntry.v);if(r){const chip=document.createElement('span');chip.className='directory-feast-chip';chip.textContent=r;dateLine.append(' ',chip);}}}}
     const arrow=document.createElement('span');arrow.className='directory-place-arrow';arrow.textContent='›';
-    info.append(title,location);item.append(info,arrow);
+    if(!title.parentNode)info.append(title,location);item.append(info,arrow);
     item.addEventListener('click',()=>{closeDirectory();selectLocation(place,true);});
     return item;
   }
   function setDirectoryMode(mode){
-    if(mode!=='country' && mode!=='timeline')return;
+    if(mode!=='country' && mode!=='timeline' && !(mode==='feast'&&feastEnabled))return;
     directoryBrowseMode=mode;
     for(const [id,value] of [
       ['directoryByCountry','country'],['directoryByTimeline','timeline'],
-      ['showAll','country'],['showDocs','timeline']
+      ['showAll','country'],['showDocs','timeline'],['directoryByFeast','feast'],['showFeasts','feast']
     ]){
       const btn=$(id),selected=mode===value;
       btn.classList.toggle('is-active',selected);
@@ -237,19 +247,25 @@
       btn.setAttribute('aria-pressed',String(selected));
     }
     buildPlaces();
-    $('directoryTitle').textContent=mode==='country'?'Marian Apparitions Directory':'Marian Apparitions Timeline';
+    $('directoryTitle').textContent=mode==='country'?'Marian Apparitions Directory':mode==='feast'?'Marian Apparitions Feast Days':'Marian Apparitions Timeline';
     $('directoryIntro').textContent=mode==='country'
       ?'Select an apparition to find its location and view the accompanying document.'
-      :'Explore apparitions from earliest to latest, then select one to view its location and document.';
-    $('directorySortLabel').textContent=mode==='country'?'Countries listed A–Z':'Earliest to latest';
+      :mode==='feast'?'Browse annual celebrations from January to December. Select an apparition to view its location and document.':'Explore apparitions from earliest to latest, then select one to view its location and document.';
+    $('directorySortLabel').textContent=mode==='country'?'Countries listed A–Z':mode==='feast'?'January to December · '+feastYear():'Earliest to latest';
     renderDirectory();
     $('directoryResults').scrollTop=0;
   }
   function renderDirectory(){
     const term=plain($('directorySearch').value.trim());
-    const matched=locations.filter(p=>!term||plain([p.name,p.displayName,p.year,p.description,p.geo?.city,p.geo?.state,p.geo?.country,p.geo?.continent,p.searchText,(p.media||[]).map(m=>m.label||m.src).join(' ')].join(' ')).includes(term));
+    const matched=locations.filter(p=>!term||feastMatch(p,term,plain([p.name,p.displayName,p.year,p.description,p.geo?.city,p.geo?.state,p.geo?.country,p.geo?.continent,p.searchText,(p.media||[]).map(m=>m.label||m.src).join(' ')].join(' ')).includes(term)));
+    $('feastActions').hidden=directoryBrowseMode!=='feast';
+    if(directoryBrowseMode==='feast')renderFeastCalendar(matched);
     const list=$('directoryResults');list.replaceChildren();
-    if(directoryBrowseMode==='country'){
+    if(directoryBrowseMode==='feast'){
+      const groups=new Map();for(const e of feastEntries(matched)){if(e.v&&term&&F.dateQuery(term)&&!F.matches([e.v],term))continue;if(e.v&&['today','tomorrow','upcoming'].includes(term)&&!F.matches([e.v],term))continue;const key=e.d?F.months[e.d.getMonth()]:e.v?'No occurrence this year':'Feast Day Not Assigned';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e);}
+      for(const [key,arr] of groups){const section=document.createElement('section');section.className='directory-year';section.setAttribute('role','listitem');const h=document.createElement('h3');h.className='directory-year-name';h.textContent=key;section.append(h);for(const e of arr)section.append(directoryItem(e.p,true,e));list.append(section);}
+      $('directoryCount').textContent=`${matched.length} apparition${matched.length===1?'':'s'} · ${matched.filter(p=>F.list(p.feastDays).length).length} with feast days`;
+    }else if(directoryBrowseMode==='country'){
       const groups=new Map();
       for(const p of matched){const country=p.geo?.country||'Other locations';if(!groups.has(country))groups.set(country,[]);groups.get(country).push(p);}
       for(const country of [...groups.keys()].sort(countryCollator.compare)){
@@ -281,6 +297,14 @@
     }
     if(!matched.length){const empty=document.createElement('p');empty.className='directory-empty';empty.textContent='No apparitions found. Try another place, year, or name.';list.append(empty);}
   }
+  function renderFeastCalendar(ps){const c=$('feastCalendarGrid');c.replaceChildren();for(let m=0;m<12;m++){const month=document.createElement('section');const h=document.createElement('strong');h.textContent=F.months[m];month.append(h);const dates=document.createElement('div');dates.className='feast-calendar-dates';for(const e of feastEntries(ps).filter(e=>e.d?.getMonth()===m)){const b=document.createElement('button');b.type='button';b.textContent=e.d.getDate()+' · '+e.p.name+(e.v.region?' ('+e.v.region+')':'');b.onclick=()=>{closeDirectory();selectLocation(e.p,true);};dates.append(b);}if(!dates.children.length)dates.textContent='—';month.append(dates);c.append(month);}}
+  if(feastEnabled){for(const id of ['directoryByFeast','showFeasts'])$(id).hidden=false;$('directoryByFeast').parentElement.classList.add('has-feast');$('showFeasts').parentElement.classList.add('has-feast');$('directorySearch').placeholder='Search apparition, country, year, feast day or PDF…';$('search').placeholder='Search apparitions, countries, feast days or PDFs…';}
+  $('directoryByFeast').addEventListener('click',()=>setDirectoryMode('feast'));
+  $('showFeasts').addEventListener('click',()=>setDirectoryMode('feast'));
+  $('feastToday').onclick=()=>{$('directorySearch').value='today';renderDirectory();};
+  $('feastUpcoming').onclick=()=>{$('directorySearch').value='upcoming';renderDirectory();};
+  $('feastAll').onclick=()=>{$('directorySearch').value='';renderDirectory();};
+  $('feastDownload').onclick=()=>{const url=URL.createObjectURL(new Blob([F.ics(locations)],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sky-surfer-feast-days-'+feastYear()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('directoryByCountry').addEventListener('click',()=>setDirectoryMode('country'));
   $('directoryByTimeline').addEventListener('click',()=>setDirectoryMode('timeline'));
   function openDirectory(){directory.hidden=false;document.body.classList.add('directory-open');$('openDirectory').setAttribute('aria-expanded','true');$('directorySearch').value='';renderDirectory();$('directorySearch').focus();}

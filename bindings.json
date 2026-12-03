@@ -16,7 +16,15 @@
       }
     ],
     "list_order": 1,
-    "manual_files": true
+    "manual_files": true,
+    "feast_days": [
+      {
+        "kind": "fixed",
+        "month": 5,
+        "day": 13,
+        "region": ""
+      }
+    ]
   },
   "mymaps-our-lady-of-lourdes": {
     "files": [
@@ -35,7 +43,15 @@
       }
     ],
     "list_order": 3,
-    "manual_files": true
+    "manual_files": true,
+    "feast_days": [
+      {
+        "kind": "fixed",
+        "month": 2,
+        "day": 11,
+        "region": ""
+      }
+    ]
   },
   "mymaps-our-lady-of-guadalupe": {
     "files": [
@@ -54,13 +70,29 @@
       }
     ],
     "list_order": 2,
-    "manual_files": true
+    "manual_files": true,
+    "feast_days": [
+      {
+        "kind": "fixed",
+        "month": 12,
+        "day": 12,
+        "region": ""
+      }
+    ]
   },
   "mymaps-our-lady-of-mount-carmel": {
     "files": [
       "Our Lady of Mount Carmel (Aylesford, Kent, United Kingdom - 1251).pdf"
     ],
     "year": 1251,
-    "manual_files": true
+    "manual_files": true,
+    "feast_days": [
+      {
+        "kind": "fixed",
+        "month": 7,
+        "day": 16,
+        "region": ""
+      }
+    ]
   }
 }
