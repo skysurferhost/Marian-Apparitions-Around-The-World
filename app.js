@@ -153,7 +153,7 @@
       const name=document.createElement('span');name.className='place-name';name.textContent=p.displayName || p.name;
       if(showNewLabel(p)) name.append(makeNewLabel(p));
       const sub=document.createElement('span');sub.className='place-sub';sub.textContent=([p.geo?.city,p.geo?.state,p.geo?.country].filter(Boolean).join(', ') || p.region || 'Marian apparition');
-      if(feastEnabled&&feastSub(p))sub.textContent+=' · '+feastSub(p);
+      if(feastEnabled&&feastSub(p))sub.textContent+=' · '+(F.list(p.feastDays).length===1?'Feast Day: ':'Feast Days: ')+feastSub(p);
       const chev=document.createElement('span');chev.className='place-chevron';chev.textContent='›';
       info.append(name,sub);btn.append(index,info,chev);btn.addEventListener('click',()=>selectLocation(p,true));container.append(btn);
     }
@@ -228,7 +228,7 @@
     const location=document.createElement('span');location.className='directory-place-sub';
     if(chronological) appendLocationWithFlag(location,place.geo,place.region||'');
     else location.textContent=[place.geo?.city,place.geo?.state,place.geo?.country].filter(Boolean).join(', ')||place.region||'';
-    if(feastEnabled){const dates=feastEntry?.v?[feastEntry.v]:F.list(place.feastDays);if(dates.length){const dateLine=document.createElement('span');dateLine.className='directory-feast-date';dateLine.textContent=dates.map(v=>F.label(v)).join(' • ');info.append(title,location,dateLine);if(feastEntry?.v){const r=F.relative(feastEntry.v);if(r){const chip=document.createElement('span');chip.className='directory-feast-chip';chip.textContent=r;dateLine.append(' ',chip);}}}}
+    if(feastEnabled){const dates=feastEntry?.v?[feastEntry.v]:F.list(place.feastDays);if(dates.length){const dateLine=document.createElement('span');dateLine.className='directory-feast-date';const cal=document.createElementNS('http://www.w3.org/2000/svg','svg');cal.setAttribute('class','directory-feast-icon');cal.setAttribute('viewBox','0 0 24 24');cal.setAttribute('width','14');cal.setAttribute('height','14');cal.setAttribute('fill','none');cal.setAttribute('stroke','currentColor');cal.setAttribute('stroke-width','1.8');cal.setAttribute('stroke-linecap','round');cal.setAttribute('stroke-linejoin','round');cal.setAttribute('aria-hidden','true');cal.innerHTML='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>';dateLine.append(cal,document.createTextNode((dates.length===1?'Feast Day: ':'Feast Days: ')+dates.map(v=>F.label(v)).join(' • ')));info.append(title,location,dateLine);if(feastEntry?.v){const r=F.relative(feastEntry.v);if(r){const chip=document.createElement('span');chip.className='directory-feast-chip';chip.textContent=r;dateLine.append(' ',chip);}}}}
     const arrow=document.createElement('span');arrow.className='directory-place-arrow';arrow.textContent='›';
     if(!title.parentNode)info.append(title,location);item.append(info,arrow);
     item.addEventListener('click',()=>{closeDirectory();selectLocation(place,true);});
