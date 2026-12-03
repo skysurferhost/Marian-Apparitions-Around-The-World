@@ -1359,29 +1359,31 @@ body.phone-drawer-page {overflow:auto;}
 .directory-feast-icon{display:inline-block;vertical-align:-2px;margin-right:6px;width:13px;height:13px;flex-shrink:0}
 
 
+
+
 /* Sky Surfer directory Marian artwork — responsive */
-.directory-backdrop::after{content:"";position:absolute;pointer-events:none;display:none;background:url("assets/directory-mary-desktop.webp") left top/100% auto no-repeat;mask-image:linear-gradient(to right,#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 72%,transparent 100%);}
+.directory-backdrop::after{content:"";position:absolute;pointer-events:none;display:none;opacity:0.92;background:url("assets/directory-mary-desktop.webp") center top/100% auto no-repeat;mask-image:linear-gradient(to right,#000 0%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 72%,transparent 100%);}
 @media(min-width:1050px) and (min-height:500px){
   .directory-backdrop::after{display:block;width:min(224px,calc(50vw - 340px));height:min(850px,calc(100% - 48px));left:max(0px,calc(50% - 564px));top:max(24px,calc(50% - 450px));}
 }
 @media(max-width:1049px), (max-height:499px){
   .directory-heading{position:relative;isolation:isolate;padding-left:120px;gap:10px;min-height:114px;align-items:flex-start;}
-  .directory-heading::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;bottom:0;width:115px;background:url("assets/directory-mary-mobile.webp") center top/cover no-repeat;opacity:.92;mask-image:linear-gradient(to right,#000 0%,#000 64%,transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 64%,transparent 100%);}
+  .directory-heading::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;bottom:0;width:115px;background:url("assets/directory-mary-mobile.webp") center top/100% auto no-repeat;opacity:0.92;mask-image:linear-gradient(to right,#000 0%,#000 64%,transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 64%,transparent 100%);}
   .directory-heading>div{min-width:0;flex:1;}
   .directory-heading h2{margin-top:6px;}
   .directory-heading .directory-close{position:relative;flex-shrink:0;}
-  :root[data-theme="day"] .directory-heading::before{opacity:.76;}
+  :root[data-theme="day"] .directory-heading::before{opacity:0.92;}
 }
 @media(max-width:600px){
   .directory-heading{padding:14px 14px 9px 92px;gap:7px;min-height:115px;}
-  .directory-heading::before{width:88px;background-size:88px auto;}
+  .directory-heading::before{width:88px;background-size:100% auto;}
   .directory-heading h2{font-size:clamp(19px,5.3vw,24px);line-height:1.15;margin:3px 0 7px;}
   .directory-heading p{font-size:11px;line-height:1.4;}
   .directory-heading .directory-close{width:30px;height:30px;font-size:22px;}
 }
 @media(max-height:499px) and (orientation:landscape){
   .directory-heading{padding:7px 16px 5px 75px;min-height:64px;gap:8px;}
-  .directory-heading::before{width:72px;background-size:72px auto;}
+  .directory-heading::before{width:72px;background-size:100% auto;}
   .directory-heading h2{font-size:20px;margin:2px 0 3px;}
   .directory-heading p{font-size:11px;line-height:1.3;}
   .directory-heading .directory-close{width:29px;height:29px;font-size:22px;}
