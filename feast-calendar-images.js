@@ -1,0 +1,1 @@
+window.SSCalendarImages = {"mymaps-our-lady-of-fatima":{"mode":"default","focus":"center","src":""},"mymaps-our-lady-of-lourdes":{"mode":"default","focus":"center","src":""},"mymaps-our-lady-of-guadalupe":{"mode":"default","focus":"center","src":""},"mymaps-our-lady-of-mount-carmel":{"mode":"default","focus":"center","src":""}};

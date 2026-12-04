@@ -297,14 +297,13 @@
     }
     if(!matched.length){const empty=document.createElement('p');empty.className='directory-empty';empty.textContent='No apparitions found. Try another place, year, or name.';list.append(empty);}
   }
-  function renderFeastCalendar(ps){const c=$('feastCalendarGrid');c.replaceChildren();for(let m=0;m<12;m++){const month=document.createElement('section');const h=document.createElement('strong');h.textContent=F.months[m];month.append(h);const dates=document.createElement('div');dates.className='feast-calendar-dates';for(const e of feastEntries(ps).filter(e=>e.d?.getMonth()===m)){const b=document.createElement('button');b.type='button';b.textContent=e.d.getDate()+' · '+e.p.name+(e.v.region?' ('+e.v.region+')':'');b.onclick=()=>{closeDirectory();selectLocation(e.p,true);};dates.append(b);}if(!dates.children.length)dates.textContent='—';month.append(dates);c.append(month);}}
+  function renderFeastCalendar(ps){window.SSVisitorCalendar.init(locations,p=>{closeDirectory();selectLocation(p,true);});}
   if(feastEnabled){for(const id of ['directoryByFeast','showFeasts'])$(id).hidden=false;$('directoryByFeast').parentElement.classList.add('has-feast');$('showFeasts').parentElement.classList.add('has-feast');$('directorySearch').placeholder='Search apparition, country, year, feast day or PDF…';$('search').placeholder='Search apparitions, countries, feast days or PDFs…';}
   $('directoryByFeast').addEventListener('click',()=>setDirectoryMode('feast'));
   $('showFeasts').addEventListener('click',()=>setDirectoryMode('feast'));
   $('feastToday').onclick=()=>{$('directorySearch').value='today';renderDirectory();};
   $('feastUpcoming').onclick=()=>{$('directorySearch').value='upcoming';renderDirectory();};
   $('feastAll').onclick=()=>{$('directorySearch').value='';renderDirectory();};
-  $('feastDownload').onclick=()=>{const url=URL.createObjectURL(new Blob([F.ics(locations)],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='sky-surfer-feast-days-'+feastYear()+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('directoryByCountry').addEventListener('click',()=>setDirectoryMode('country'));
   $('directoryByTimeline').addEventListener('click',()=>setDirectoryMode('timeline'));
   function openDirectory(){directory.hidden=false;document.body.classList.add('directory-open');$('openDirectory').setAttribute('aria-expanded','true');$('directorySearch').value='';renderDirectory();$('directorySearch').focus();}
