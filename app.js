@@ -253,12 +253,13 @@
       :mode==='feast'?'Browse annual celebrations from January to December. Select an apparition to view its location and document.':'Explore apparitions from earliest to latest, then select one to view its location and document.';
     $('directorySortLabel').textContent=mode==='country'?'Countries listed A–Z':mode==='feast'?'January to December · '+feastYear():'Earliest to latest';
     renderDirectory();
-    $('directoryResults').scrollTop=0;
+    $('directoryScroll').scrollTop=0;
   }
   function renderDirectory(){
     const term=plain($('directorySearch').value.trim());
     const matched=locations.filter(p=>!term||feastMatch(p,term,plain([p.name,p.displayName,p.year,p.description,p.geo?.city,p.geo?.state,p.geo?.country,p.geo?.continent,p.searchText,(p.media||[]).map(m=>m.label||m.src).join(' ')].join(' ')).includes(term)));
     $('feastActions').hidden=directoryBrowseMode!=='feast';
+    $('feastDownloadPanel').hidden=$('feastMonthlyPanel').hidden=directoryBrowseMode!=='feast';
     if(directoryBrowseMode==='feast')renderFeastCalendar(matched);
     const list=$('directoryResults');list.replaceChildren();
     if(directoryBrowseMode==='feast'){
@@ -314,7 +315,7 @@
   $('directorySearch').addEventListener('input',renderDirectory);
   directory.addEventListener('keydown',e=>{
     if(e.key==='Tab'){
-      const focusable=Array.from(directory.querySelectorAll('button:not([disabled]),input:not([disabled])')).filter(el=>el.getClientRects().length);
+      const focusable=Array.from(directory.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),summary')).filter(el=>el.getClientRects().length);
       if(!focusable.length)return;
       const first=focusable[0],last=focusable[focusable.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
