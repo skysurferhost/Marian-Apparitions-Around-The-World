@@ -15,7 +15,7 @@
     } catch (_) { /* Private/local browsing may disallow storage. */ }
   </script>
 <link rel="stylesheet" href="cesium-integrated.css?v=1.90">
-      <link rel="stylesheet" href="download-center.css?v=190dl2">
+        <link rel="stylesheet" href="download-center.css?v=190dl2">
 </head>
 <body data-view-mode="cesium">
   <div class="app-shell">
@@ -197,7 +197,7 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
           <input id="directorySearch" type="search" autocomplete="off" spellcheck="false" placeholder="Search apparition, country, city, year or PDF…" aria-label="Search apparition directory">
         </label>
-        <div id="feastActions" class="feast-actions" hidden><div class="feast-quick"><button type="button" id="feastAll">All dates</button><button type="button" id="feastToday">Today</button><button type="button" id="feastUpcoming">Next 30 days</button></div></div><div id="directoryScroll" class="ss-directory-scroll"><details id="feastDownloadPanel" class="ss-visitor-calendar" hidden><summary class="ss-cal-toggle"><svg class="ss-cal-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg><span>View Calendar &amp; Download</span><svg class="ss-cal-toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><section class="ss-dl-card ss-directory-download"><h3>Marian Feast Day Calendar</h3><p>A Year of Marian Devotion</p><div class="ss-dl-fields"><label>Year<select id="feastCalendarYear" aria-label="Calendar year"></select></label><label>Period<select id="feastDownloadMonth"><option value="all">Entire year</option></select></label><label>Format<select id="feastDownloadFormat"><option value="images">With images</option><option value="text">Text only</option></select></label></div><button type="button" class="ss-dl-primary" id="feastPdf">↓ Download Calendar PDF</button><button type="button" class="ss-dl-secondary" id="feastDownload">Add to Personal Calendar (.ics)</button><button type="button" class="ss-cal-print" id="feastPrint">Print Calendar</button><p id="feastCalendarStatus" role="status" class="ss-cal-note" aria-live="polite"></p></section></details><div id="directoryResults" class="directory-results" role="list" aria-live="polite"></div><section id="feastMonthlyPanel" class="ss-cal-monthly" hidden><div class="ss-cal-monthly-heading"><h3>Interactive Calendar</h3><button type="button" id="feastCalendarToday">Current month</button></div><div class="ss-cal-nav"><button type="button" id="feastMonthPrev" aria-label="Previous month">‹</button><strong id="feastMonthHeading" aria-live="polite"></strong><button type="button" id="feastMonthNext" aria-label="Next month">›</button></div><div id="feastCalendarGrid" class="ss-cal-grid" aria-label="Monthly calendar"></div><div id="feastMonthResults" class="ss-cal-results"></div><p id="feastCalendarNote" class="ss-cal-note"></p></section></div>
+        <div id="feastActions" class="feast-actions" hidden><div class="feast-quick"><button type="button" id="feastAll">All dates</button><button type="button" id="feastToday">Today</button><button type="button" id="feastUpcoming">Next 30 days</button></div></div><div id="directoryScroll" class="ss-directory-scroll"><details id="feastDownloadPanel" class="ss-visitor-calendar" hidden><summary class="ss-cal-toggle"><svg class="ss-cal-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg><span>View Calendar &amp; Download</span><svg class="ss-cal-toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><section class="ss-dl-card ss-directory-download"><h3>Marian Feast Day Calendar</h3><p>A Year of Marian Devotion</p><div class="ss-dl-fields"><label>Year<select id="feastCalendarYear" aria-label="Calendar year"></select></label><label>Period<select id="feastDownloadMonth"><option value="all">Entire year</option></select></label><label>Format<select id="feastDownloadFormat"><option value="images">With images</option><option value="text">Text only</option></select></label></div><button type="button" class="ss-dl-primary" id="feastPdf">↓ Download Calendar PDF</button><button type="button" class="ss-dl-secondary" id="feastDownload">Add to Personal Calendar (.ics)</button><button type="button" class="ss-cal-print" id="feastPrint">Print Calendar</button><p id="feastCalendarStatus" role="status" class="ss-cal-note" aria-live="polite"></p></section></details><section id="feastMonthlyPanel" class="ss-cal-monthly" hidden><div class="ss-cal-monthly-heading"><h3>Interactive Calendar</h3><button type="button" id="feastCalendarToday">Current month</button></div><div class="ss-cal-nav"><button type="button" id="feastMonthPrev" aria-label="Previous month">‹</button><strong id="feastMonthHeading" aria-live="polite"></strong><button type="button" id="feastMonthNext" aria-label="Next month">›</button></div><div id="feastCalendarGrid" class="ss-cal-grid" aria-label="Monthly calendar"></div><div id="feastMonthResults" class="ss-cal-results"></div><p id="feastCalendarNote" class="ss-cal-note"></p></section><div id="directoryResults" class="directory-results" role="list" aria-live="polite"></div></div>
         
         <div class="directory-bottom"><span id="directoryCount"></span> <span id="directorySortLabel">Countries listed A–Z</span></div>
       </section>
@@ -206,9 +206,9 @@
   <script src="country-codes.js"></script>
   <script src="site-data.js"></script>
   <script src="feast-days.js?v=9.15"></script>
-  <script src="feast-calendar-assets.js?v=915calendar-refined"></script>
-  <script src="feast-calendar-images.js?v=915calendar-refined"></script>
-  <script src="feast-calendar.js?v=915calendar-refined"></script>
+  <script src="feast-calendar-assets.js?v=915calendar-layout"></script>
+  <script src="feast-calendar-images.js?v=915calendar-layout"></script>
+  <script src="feast-calendar.js?v=915calendar-layout"></script>
   <script src="download-manifest.js"></script>
   <script src="street-view-config.js?v=1.90"></script>
   <script src="street-view.js?v=1.90"></script>
@@ -228,7 +228,7 @@
   <script src="cesium-integrated.js?v=1.90-markercenter"></script>
   <script src="map-detail.js?v=1.90"></script>
   <script src="maplibre-explorer.js?v=1.90-markercenter"></script>
-      <script src="download-sizes.js?v=190dl1"></script>
+        <script src="download-sizes.js?v=190dl1"></script>
   <script src="download-center.js?v=190dl-calendar-refined"></script>
 </body>
 </html>
