@@ -4,3 +4,23 @@
 @media(max-width:1250px){.topbar .topbar-center{display:none!important}}@media(max-width:920px){.topbar .ss-dl-open,.app-shell.phone-drawer-enabled .topbar .ss-dl-open{width:34px;min-width:34px;height:34px;padding:0}.topbar .ss-dl-open .directory-btn-text,.app-shell.phone-drawer-enabled .topbar .ss-dl-open .directory-btn-text{display:none!important}}
 @media(max-width:480px){.ss-dl-dialog{max-height:calc(100dvh - 18px)}.ss-dl-heading{padding:13px 12px 10px}.ss-dl-scroll{padding:10px 12px 14px}.ss-dl-card{padding:12px}.ss-dl-actions{grid-template-columns:1fr}.ss-dl-fields{grid-template-columns:1fr 1fr}.ss-dl-fields label:last-child{grid-column:1/-1}.topbar .brand-page-link{min-width:0}.topbar .brand-page-label{white-space:normal;line-height:1.15}.topbar .topbar-actions{gap:4px}.topbar .ss-dl-open,.app-shell.phone-drawer-enabled .topbar .ss-dl-open{width:32px;min-width:32px;height:32px}.app-shell.phone-drawer-enabled .topbar #openDirectory{padding:0 5px}}
 @media(max-width:360px){.topbar #openDirectory .directory-btn-text{display:none!important}.topbar #openDirectory{width:32px;min-width:32px;padding:0!important}}
+
+/* v1.90 — Responsive masthead for narrow embedded iframes and fullscreen phones.
+   Media queries use the actual browsing context width, not the outer device width. */
+@media(max-width:520px){
+  .app-shell .topbar{gap:6px;}
+  .app-shell .topbar .brand-page-link{flex:1 1 auto;min-width:0;gap:5px;}
+  .app-shell .topbar .brand-page-link .brand-page-label{min-width:0;white-space:normal;line-height:1.15;font-size:9px;letter-spacing:.1px;}
+  .app-shell .topbar .topbar-actions{flex:0 0 auto;gap:4px;}
+}
+@media(max-width:400px){
+  /* Override the older fullscreen-specific rule that restored the search label. */
+  .app-shell .topbar #openDirectory{flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;padding:0!important;gap:0;}
+  .app-shell .topbar #openDirectory .directory-btn-text{display:none!important;}
+}
+@media(max-width:300px){
+  .app-shell .topbar{padding-inline:6px;gap:4px;}
+  .app-shell .topbar .brand-page-link{gap:4px;}
+  .app-shell .topbar .brand-page-link .brand-page-label{font-size:8px;letter-spacing:0;}
+  .app-shell .topbar .topbar-actions{gap:3px;}
+}
