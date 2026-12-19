@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <meta name="description" content="Explore Marian apparitions around the world with satellite mapping and an interactive PDF viewer.">
   <title>Explore Marian Apparitions Around the World!</title>
-  <link rel="stylesheet" href="styles.css?v=1.90-feast915-calendar-refined">
+  <link rel="stylesheet" href="styles.css?v=190-phone1">
   <script>
     // Restore the user's preferred appearance before the page becomes visible.
     try {
@@ -15,7 +15,7 @@
     } catch (_) { /* Private/local browsing may disallow storage. */ }
   </script>
 <link rel="stylesheet" href="cesium-integrated.css?v=1.90">
-        <link rel="stylesheet" href="download-center.css?v=190dl2">
+          <link rel="stylesheet" href="download-center.css?v=190dl2">
 </head>
 <body data-view-mode="cesium">
   <div class="app-shell">
@@ -46,8 +46,17 @@
     </header>
 
     <main class="app-layout">
-      <aside class="sidebar" aria-label="Location search and list">
+      <button type="button" id="phoneBrowse" class="phone-browse" aria-controls="apparitionSidebar" aria-expanded="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></svg>
+        <span id="phoneBrowseLabel">Browse Apparitions</span>
+        <span id="phoneBrowseCount" aria-live="polite"><span id="phoneResultNumber"></span> <span id="phoneResultWord">results</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <aside id="apparitionSidebar" class="sidebar" aria-label="Location search and list">
         <div class="sidebar-heading">
+          <button type="button" class="phone-collapse" id="phoneCollapse" aria-controls="apparitionSidebar" aria-label="Collapse directory" aria-expanded="true" title="Collapse directory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+          </button>
           <div class="eyebrow"><span class="eyebrow-line"></span> DISCOVER THE APPARITIONS</div>
           <h1><span class="headline-top-line"><span class="headline-intro">Explore</span> <em class="headline-subject">Marian Apparitions</em></span> <em class="headline-end">Around the World!</em></h1>
           <p>Explore Marian apparitions across continents. Search by apparition, year, city, country, or document, then view the accompanying PDFs.</p>
@@ -206,13 +215,13 @@
   <script src="country-codes.js"></script>
   <script src="site-data.js"></script>
   <script src="feast-days.js?v=9.15"></script>
-  <script src="feast-calendar-assets.js?v=915calendar-layout"></script>
-  <script src="feast-calendar-images.js?v=915calendar-layout"></script>
-  <script src="feast-calendar.js?v=915calendar-layout"></script>
+  <script src="feast-calendar-assets.js?v=915calendar-location-format"></script>
+  <script src="feast-calendar-images.js?v=915calendar-location-format"></script>
+  <script src="feast-calendar.js?v=915calendar-location-format"></script>
   <script src="download-manifest.js"></script>
   <script src="street-view-config.js?v=1.90"></script>
   <script src="street-view.js?v=1.90"></script>
-  <script src="app.js?v=1.90-feast915-calendar-refined"></script>
+  <script src="app.js?v=190-phone1"></script>
   <script src="pdf-download.js"></script>
   
   <script src="imagery-keys.js?v=1.90"></script>
@@ -227,8 +236,8 @@
   <script src="celestial-planets.js?v=1.90"></script>
   <script src="cesium-integrated.js?v=1.90-markercenter"></script>
   <script src="map-detail.js?v=1.90"></script>
-  <script src="maplibre-explorer.js?v=1.90-markercenter"></script>
-        <script src="download-sizes.js?v=190dl1"></script>
+  <script src="maplibre-explorer.js?v=190-phone1"></script>
+          <script src="download-sizes.js?v=190dl1"></script>
   <script src="download-center.js?v=190dl-calendar-refined"></script>
 </body>
 </html>

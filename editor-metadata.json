@@ -10,7 +10,7 @@
     "mymaps-our-lady-of-mount-carmel"
   ],
   "map_url": "https://www.google.com/maps/d/u/1/edit?mid=15WqbuRlgPoyjzpR8lw7uUsQUrV_0EW0&usp=sharing",
-  "last_saved": "2026-12-05T04:43:13.783Z",
+  "last_saved": "2026-12-19T05:25:27.050Z",
   "feast_day_mode": "auto",
   "directory_artwork": {
     "enabled": true,
@@ -18,5 +18,11 @@
     "opacity": 92,
     "size": 100,
     "position": "center top"
+  },
+  "interface_text": {
+    "enabled": false,
+    "values": {},
+    "logo": "",
+    "brandUrl": ""
   }
 }

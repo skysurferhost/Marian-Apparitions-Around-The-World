@@ -493,6 +493,7 @@
   });
   window.SKY_SURFER_MAP={
     refresh:()=>{updateMarkers();window.SKY_SURFER_CESIUM?.refresh();},select:place=>{select(place);},setMode,
+    resizeForDrawer(){if(viewMode==='satellite')map?.resize();},
     phoneViewportChanged,recenterAfterDrawer,phoneMarkerOffset,
     getView:()=>({mode:viewMode,basemapMode,zoom:map?.getZoom(),center:map?.getCenter(),ready:mapReady}),
     getTileStats:()=>({library:'MapLibre GL JS',style:tileModeLabels[basemapMode],ready:mapReady,failed:mapFailed,errorType:lastErrorType,error:lastError,report:browserReport()})

@@ -37,6 +37,36 @@
   const originalPanelParent = detailPanel.parentElement;
   let panelCloseTimer = 0;
   let phoneDrawer = false;
+  // Phone directory: keep the actual search, filters and results mounted.
+  const browseBar=$('phoneBrowse'), collapseButton=$('phoneCollapse');
+  const sidebar=$('apparitionSidebar'), places=$('placeList');
+  let savedScroll=0, savedTop=0;
+  function setBrowseFolded(folded, moveFocus=false){
+    folded=phoneDrawer && folded;
+    const wasFolded=appShell.classList.contains('browse-folded');
+    if(wasFolded===folded)return;
+    if(folded){
+      savedScroll=places.scrollLeft;
+      savedTop=sidebar.scrollTop;
+      if(document.activeElement===$('search'))$('search').blur();
+    }
+    appShell.classList.toggle('browse-folded',folded);
+    for(const btn of [browseBar,collapseButton])btn.setAttribute('aria-expanded',String(!folded));
+    if(!folded && phoneDrawer){
+      places.scrollLeft=savedScroll;
+      sidebar.scrollTop=savedTop;
+    }
+    if(phoneDrawer){
+      // Re-measure before the map starts a flight, without changing its zoom.
+      window.SKY_SURFER_MAP?.resizeForDrawer?.();
+      const shown=folded?browseBar:sidebar;
+      if(!reducedMotion)shown.animate?.([{opacity:.55,transform:'translateY(-7px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+      if(moveFocus)(folded?browseBar:collapseButton).focus({preventScroll:true});
+      if(folded)detailPanel.scrollTop=0;
+    }
+  }
+  browseBar.addEventListener('click',()=>setBrowseFolded(false,true));
+  collapseButton.addEventListener('click',()=>setBrowseFolded(true,true));
   // A coarse pointer + phone-sized viewport is used so resizing a desktop browser
   // does not change the already-approved PC layout. This works in Squarespace iframes
   // as well as when the app is opened directly on an Android phone.
@@ -54,9 +84,12 @@
       const newParent = enabled ? $('mapSection') : originalPanelParent;
       if(detailPanel.parentElement !== newParent) newParent.appendChild(detailPanel);
       if(!enabled){
+        setBrowseFolded(false);
         clearTimeout(panelCloseTimer);
+        if(!state.selected)detailPanel.hidden=true;
         detailPanel.classList.remove('is-open');
-      } else if(!detailPanel.hidden) {
+      } else if(state.selected&&!detailPanel.hidden) {
+        setBrowseFolded(true);
         detailPanel.classList.add('is-open');
       }
     }
@@ -73,7 +106,7 @@
     detailPanel.scrollTop = 0;
     if(phoneDrawer){
       detailPanel.classList.remove('is-open');
-      requestAnimationFrame(()=>requestAnimationFrame(()=>detailPanel.classList.add('is-open')));
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(phoneDrawer&&state.selected)detailPanel.classList.add('is-open');}));
     }
   }
   function hideDetailPanel(){
@@ -131,8 +164,13 @@
     return visible.sort((a,b)=>countryCollator.compare(a.geo?.country||'',b.geo?.country||'')||countryCollator.compare(a.name,b.name));
   }
   function buildPlaces() {
-    const container=$('placeList');container.replaceChildren();
-    const selected=filtered(); $('visibleCount').textContent=String(selected.length).padStart(2,'0')+' APPARITIONS';
+    const container=$('placeList');
+    const keepScroll=phoneDrawer&&!appShell.classList.contains('browse-folded')?container.scrollLeft:0;
+    container.replaceChildren();
+    const selected=filtered();
+    $('phoneResultNumber').textContent=String(selected.length);
+    $('phoneResultWord').textContent=selected.length===1?'result':'results';
+    $('visibleCount').textContent=String(selected.length).padStart(2,'0')+' APPARITIONS';
     if(!selected.length){const empty=document.createElement('div');empty.className='list-empty';empty.textContent='No apparitions match. Try another search.';container.append(empty);}
     for(const [i,p] of selected.entries()){
       const btn=document.createElement('button');btn.type='button';btn.className='place-item'+(p.id===state.selected?.id?' active':'');
@@ -152,12 +190,13 @@
       const info=document.createElement('span');info.className='place-info';
       const name=document.createElement('span');name.className='place-name';name.textContent=p.displayName || p.name;
       if(showNewLabel(p)) name.append(makeNewLabel(p));
-      const sub=document.createElement('span');sub.className='place-sub';sub.textContent=([p.geo?.city,p.geo?.state,p.geo?.country].filter(Boolean).join(', ') || p.region || 'Marian apparition');
+      const sub=document.createElement('span');sub.className='place-sub';sub.textContent=(distinctLocationParts([p.geo?.city,p.geo?.state,p.geo?.country]).join(', ') || p.region || 'Marian apparition');
       if(feastEnabled&&feastSub(p))sub.textContent+=' · '+(F.list(p.feastDays).length===1?'Feast Day: ':'Feast Days: ')+feastSub(p);
       const chev=document.createElement('span');chev.className='place-chevron';chev.textContent='›';
       info.append(name,sub);btn.append(index,info,chev);btn.addEventListener('click',()=>selectLocation(p,true));container.append(btn);
     }
 
+    if(keepScroll)container.scrollLeft=keepScroll;
     window.SKY_SURFER_MAP?.refresh?.();
   }
   // Country directory uses the same apparition records as Explorer, so edits to
@@ -186,9 +225,11 @@
   }
   // Inline flags use the same bundled country-code lookup as the directory headings.
   // Keep the country and its small flag together without changing the location text.
+  /* International location display */
+function distinctLocationParts(values){const seen=new Set();return values.filter(v=>{if(typeof v!=='string'||!v.trim())return false;const k=v.trim().normalize('NFC').toLocaleLowerCase('en');if(seen.has(k))return false;seen.add(k);return true;});}
   function appendLocationWithFlag(target, geo, fallback=''){
     target.replaceChildren();
-    const parts=[geo?.city,geo?.state].filter(Boolean);
+    const parts=distinctLocationParts([geo?.city,geo?.state]).filter(v=>v.trim().normalize('NFC').toLocaleLowerCase('en')!==String(geo?.country||'').trim().normalize('NFC').toLocaleLowerCase('en'));
     const country=geo?.country;
     if(!country){target.textContent=parts.join(', ')||fallback;return;}
     if(parts.length)target.append(document.createTextNode(parts.join(', ')+', '));
@@ -227,7 +268,7 @@
     if(showNewLabel(place)) title.append(makeNewLabel(place));
     const location=document.createElement('span');location.className='directory-place-sub';
     if(chronological) appendLocationWithFlag(location,place.geo,place.region||'');
-    else location.textContent=[place.geo?.city,place.geo?.state,place.geo?.country].filter(Boolean).join(', ')||place.region||'';
+    else location.textContent=distinctLocationParts([place.geo?.city,place.geo?.state,place.geo?.country]).join(', ')||place.region||'';
     if(feastEnabled){const dates=feastEntry?.v?[feastEntry.v]:F.list(place.feastDays);if(dates.length){const dateLine=document.createElement('span');dateLine.className='directory-feast-date';const cal=document.createElementNS('http://www.w3.org/2000/svg','svg');cal.setAttribute('class','directory-feast-icon');cal.setAttribute('viewBox','0 0 24 24');cal.setAttribute('width','14');cal.setAttribute('height','14');cal.setAttribute('fill','none');cal.setAttribute('stroke','currentColor');cal.setAttribute('stroke-width','1.8');cal.setAttribute('stroke-linecap','round');cal.setAttribute('stroke-linejoin','round');cal.setAttribute('aria-hidden','true');cal.innerHTML='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2M14 14h2M8 17h2"/>';dateLine.append(cal,document.createTextNode((dates.length===1?'Feast Day: ':'Feast Days: ')+dates.map(v=>F.label(v)).join(' • ')));info.append(title,location,dateLine);if(feastEntry?.v){const r=F.relative(feastEntry.v);if(r){const chip=document.createElement('span');chip.className='directory-feast-chip';chip.textContent=r;dateLine.append(' ',chip);}}}}
     const arrow=document.createElement('span');arrow.className='directory-place-arrow';arrow.textContent='›';
     if(!title.parentNode)info.append(title,location);item.append(info,arrow);
@@ -333,7 +374,7 @@
       if(expandedViewer==='image'&&state.selected&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();changeMedia(e.key==='ArrowRight'?1:-1);}
       return;
     }
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').focus();$('search').select();}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setBrowseFolded(false);$('search').focus({preventScroll:true});$('search').select();}
     if(e.key==='Escape'&&!directory.hidden){e.preventDefault();closeDirectory();return;}
     if(e.key==='Escape'&&document.fullscreenElement){document.exitFullscreen();}
     else if(e.key==='Escape'&&state.selected){closePanel();}
@@ -345,7 +386,9 @@
   $('showDocs').addEventListener('click',()=>setDirectoryMode('timeline'));
   function selectLocation(p){
     if(!$('mediaOverlay').hidden)closeMediaOverlay();
-    state.selected=p;window.SKY_SURFER_MAP?.select?.(p);openDetailPanel();
+    state.selected=p;
+    setBrowseFolded(true,sidebar.contains(document.activeElement));
+    window.SKY_SURFER_MAP?.select?.(p);openDetailPanel();
     $('placeTitle').textContent=p.displayName || p.name;
     appendLocationWithFlag($('placeLocation'),p.geo);
     $('placeCoords').textContent=labelCoords(p);
@@ -401,7 +444,9 @@
     clearStreetViewer();state.viewerMode='image';
     state.selected=null;
     window.SKY_SURFER_MAP?.select?.(null);
-    hideDetailPanel();buildPlaces();window.requestAnimationFrame(resize);
+    hideDetailPanel();buildPlaces();
+    setBrowseFolded(false);
+    window.requestAnimationFrame(resize);
     if(phoneDrawer && previous)window.SKY_SURFER_MAP?.recenterAfterDrawer?.(previous);
   }
   $('closePanel').setAttribute('aria-label','Close apparition details and return to map');
@@ -493,7 +538,7 @@
     if(!viewer.ready||!viewer.pages.length)return;
     const sw=stage.clientWidth, sh=stage.clientHeight;
     const first=viewer.pages[0];
-    const margin=12;
+    const margin=phoneDrawer&&detailPanel.contains(stage)?7:12;
     viewer.fitZoom=Math.max(.002,Math.min(2,(sw-2*margin)/viewer.baseW,(sh-2*margin)/first.height));
     viewer.zoom=viewer.fitZoom;
     viewer.panX=(sw-viewer.baseW*viewer.zoom)/2;

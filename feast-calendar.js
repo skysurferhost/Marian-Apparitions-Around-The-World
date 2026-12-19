@@ -6,7 +6,7 @@ function defaultYear(now=new Date()){return now.getFullYear()+(now.getMonth()===
 let automaticYear=true;
 const all=()=>F.entries(records,undefined,year).filter(e=>e.d&&e.d.getFullYear()===year);
 const title=p=>p.name+(p.year?' — '+p.year:'');
-const place=p=>[p.geo?.city,p.geo?.state,p.geo?.country||p.region].filter(Boolean).join(', ');
+const place=p=>{const seen=new Set();return [p.geo?.city,p.geo?.state,p.geo?.country||p.region].filter(v=>{if(typeof v!=='string'||!v.trim())return false;const k=v.trim().normalize('NFC').toLocaleLowerCase('en');if(seen.has(k))return false;seen.add(k);return true;}).join(', ');};
 const code=p=>{const c=(window.SKY_SURFER_COUNTRY_CODES||{})[p.geo?.country||p.region];return /^[a-z]{2}$/i.test(c||'')?c.toLowerCase():'';};
 function node(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n;}
 function btn(txt,click,cls){const b=node('button',txt,cls);b.type='button';b.onclick=click;return b;}
