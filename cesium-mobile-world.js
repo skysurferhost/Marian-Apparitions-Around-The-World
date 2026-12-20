@@ -16,13 +16,27 @@
  function create(C,viewer,canvas,markers,log){
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return null;
   const frame=document.createElement('canvas'),fc=frame.getContext('2d',{alpha:true});if(!fc)return null;
+  let renderedPins=[],renderedWidth=0,renderedHeight=0;
   let tex=null,tw=2048,th=1024,last='',at=-Infinity,shown=false,dirty=true,settled=false,movingSize=320,pix=null,xr=null,yr=null,lastSX=0,lastSY=0;
   const img=new Image(),pin=new Image();
   img.onload=()=>{try{const s=document.createElement('canvas');s.width=tw;s.height=th;const c=s.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,tw,th);tex=c.getImageData(0,0,tw,th).data;dirty=true;log('Mobile world: independent Canvas2D NASA texture ready');}catch(e){log('Mobile world texture: '+e.message);}};
   img.onerror=()=>{if(!img.dataset.retried){img.dataset.retried='1';img.src=new URL('assets/earth-natural-v14.webp',document.baseURI).href;}else log('Mobile world texture unavailable');};
   img.src=new URL('assets/cesium-blue-marble-2048.jpg',document.baseURI).href;
   pin.onload=()=>{dirty=true;};pin.src=new URL('assets/marian-apparition-pin.svg',document.baseURI).href;
-  function hide(){if(shown){canvas.hidden=true;shown=false;dirty=true;}}
+  function hide(){if(shown){canvas.hidden=true;shown=false;dirty=true;}renderedPins=[];}
+  function pickMarker(position,touch){
+   if(!shown||canvas.hidden||!renderedWidth||!renderedHeight)return null;
+   const x=position.x*renderedWidth/Math.max(1,viewer.scene.canvas.clientWidth);
+   const y=position.y*renderedHeight/Math.max(1,viewer.scene.canvas.clientHeight);
+   const pad=touch?5:0;
+   // The last painted pin is visually on top when two pins overlap.
+   for(let i=renderedPins.length-1;i>=0;i--){
+    const p=renderedPins[i];
+    if(!markers.get(p.id)?.show)continue;
+    if(Math.abs(x-p.x)<=15*p.scale+pad&&y>=p.y-40*p.scale-pad&&y<=p.y+pad)return p.id;
+   }
+   return null;
+  }
   function draw(enabled,showNames=true){if(!enabled||!tex){hide();return false;}
    const cam=viewer.camera,p=cam.positionWC,d=cam.directionWC,r=cam.rightWC,u=cam.upWC,fr=cam.frustum;
    if(!p||!d||!r||!u||!Number.isFinite(fr.fovy)||fr.fovy<=0){hide();return false;}
@@ -57,7 +71,7 @@
    const pins=[];if(pin.complete&&pin.naturalWidth&&C.SceneTransforms?.worldToWindowCoordinates){for(const e of markers.values()){
     if(!e.show||!e.billboard.show.getValue(viewer.clock.currentTime))continue;
     const pos=e.position.getValue(viewer.clock.currentTime),xy=C.SceneTransforms.worldToWindowCoordinates(viewer.scene,pos);if(!xy)continue;
-    const scale=e.billboard.scale?.getValue?.(viewer.clock.currentTime)||1;pins.push({x:xy.x,y:xy.y,scale});
+    const scale=e.billboard.scale?.getValue?.(viewer.clock.currentTime)||1;pins.push({id:e.id,x:xy.x,y:xy.y,scale});
    }}
    const fill=screenFill(cam,w,h),alpha=showNames?labelAlpha(fill):0;
    if(alpha>0){const occupied=pins.map(({x,y,scale})=>[x-17*scale,y-42*scale,x+17*scale,y+4]);const minArea=fill<.95?650000:fill<1.35?180000:55000;let count=0;
@@ -68,12 +82,13 @@
     }ctx.restore();
    }
    for(const {x,y,scale} of pins)ctx.drawImage(pin,x-15*scale,y-40*scale,30*scale,40*scale);
+   renderedPins=pins;renderedWidth=w;renderedHeight=h;
    canvas.hidden=false;shown=true;
    // Adapt to the device rather than forcing a high CPU workload during touch gestures.
    if(!settled){const cost=performance.now()-now;if(cost>26)movingSize=Math.max(220,movingSize-32);else if(cost<12)movingSize=Math.min(400,movingSize+12);}
    return true;
   }
-  return {draw,hide};
+  return {draw,hide,pickMarker};
  }
  window.SKY_SURFER_MOBILE_WORLD={create,intersect,uv,screenFill,labelAlpha,projectPoint};
 })();

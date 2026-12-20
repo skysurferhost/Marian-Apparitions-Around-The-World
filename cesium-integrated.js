@@ -98,16 +98,77 @@
    }});markerEntities.set(p.id,entity);
   }
   log('Fixed geographic pins configured; streamed surfaces cannot change marker anchors.');
-  const canvas=viewer.scene.canvas;
-  const handler=new C.ScreenSpaceEventHandler(canvas);
-  const find=position=>{const hit=viewer.scene.pick(position);return places.find(p=>p.id===hit?.id?.id&&markerEntities.get(p.id)?.show);};
-  handler.setInputAction(event=>{if(!active)return;const p=find(event.position);if(p)window.SKY_SURFER_APP?.selectLocation(p);},C.ScreenSpaceEventType.LEFT_CLICK);
-  let tap=null;const pointers=new Set();
-  canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;pointers.add(e.pointerId);if(pointers.size>1){tap=null;return;}tap={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
-  canvas.addEventListener('pointermove',e=>{if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;},{passive:true});
-  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);tap=null;});
-  canvas.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);const t=tap;tap=null;if(!t||t.id!==e.pointerId||pointers.size||!active||!isPhone()||!selected||performance.now()-t.t>420||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)return;
-    const box=canvas.getBoundingClientRect();if(!find(new C.Cartesian2(e.clientX-box.left,e.clientY-box.top)))$('closePanel').click();},{passive:true});
+   // A Cesium marker is painted on a canvas, so generic DOM map-tap logic
+   // cannot distinguish it from the Earth. Resolve each gesture here, once,
+   // before opening/closing the drawer changes the canvas dimensions.
+   const canvas=viewer.scene.canvas;
+   const findPlace=(id)=>places.find(p=>p.id===id&&markerEntities.get(p.id)?.show);
+   const nativePoint=e=>{
+     const box=canvas.getBoundingClientRect();
+     if(!box.width||!box.height||e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)return null;
+     return new C.Cartesian2((e.clientX-box.left)*canvas.clientWidth/box.width,(e.clientY-box.top)*canvas.clientHeight/box.height);
+   };
+   function find(position,touch){
+     if(!position)return null;
+     // Far-out phone views paint their pins on a separate Canvas2D surface.
+     // Hit-test the actual drawn pins; Cesium's GPU pick can miss these.
+     if(!$('cesiumMobileWorld').hidden&&mobileWorld?.pickMarker){
+       return findPlace(mobileWorld.pickMarker(position,touch));
+     }
+     try{
+       const hit=viewer.scene.pick(position,touch?7:3,touch?7:3);
+       const place=findPlace(hit?.id?.id);
+       if(place)return place;
+     }catch(e){/* Fall back to the visible screen-space pin. */}
+     if(!touch)return null;
+     const time=viewer.clock.currentTime;
+     let best=null,bestScore=Infinity;
+     for(const [id,entity] of markerEntities){
+       if(!entity.show||!entity.billboard.show?.getValue(time))continue;
+       const xy=C.SceneTransforms.worldToWindowCoordinates(viewer.scene,entity.position.getValue(time));
+       if(!xy)continue;
+       const scale=entity.billboard.scale?.getValue(time)||1;
+       const dx=position.x-xy.x,dy=position.y-(xy.y-20*scale);
+       if(Math.abs(dx)>15*scale+5||Math.abs(dy)>20*scale+5)continue;
+       const score=(dx/(15*scale+5))**2+(dy/(20*scale+5))**2;
+       if(score<bestScore){best=findPlace(id);bestScore=score;}
+     }
+     return best;
+   }
+   // Disable the Viewer widget's default entity tracking. The shared app
+   // owns selection and framing; Cesium's camera drag/pinch/zoom stays native.
+   viewer.screenSpaceEventHandler?.removeInputAction(C.ScreenSpaceEventType.LEFT_CLICK);
+   viewer.screenSpaceEventHandler?.removeInputAction(C.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+   let tap=null,serial=0;const pointers=new Set();
+   canvas.addEventListener('pointerdown',e=>{
+     if(!active||e.button!==0)return;
+     serial++;pointers.add(e.pointerId);
+     if(pointers.size!==1){tap=null;return;}
+     tap={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
+   },{passive:true});
+   window.addEventListener('pointermove',e=>{
+     if(tap?.id===e.pointerId&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)tap=null;
+   },{passive:true,capture:true});
+   window.addEventListener('pointercancel',e=>{
+     pointers.delete(e.pointerId);tap=null;serial++;
+   },{passive:true,capture:true});
+   window.addEventListener('blur',()=>{pointers.clear();tap=null;serial++;});
+   window.addEventListener('pointerup',e=>{
+     if(!pointers.delete(e.pointerId))return;
+     const t=tap;tap=null;
+     if(!t||t.id!==e.pointerId||pointers.size||!active||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)return;
+     const touch=e.pointerType==='touch'||e.pointerType==='pen';
+     if(touch&&performance.now()-t.t>420)return;
+     const point=nativePoint(e);
+     if(!point)return;
+     const place=find(point,touch),sequence=serial;
+     // Let Cesium finish the pointer release before resizing for the panel.
+     setTimeout(()=>{
+       if(!active||sequence!==serial)return;
+       if(place)window.SKY_SURFER_APP?.selectLocation(place);
+       else if(touch&&document.querySelector('.app-shell.phone-drawer-enabled')&&window.SKY_SURFER_APP?.getSelected?.())$('closePanel').click();
+     },0);
+   },{passive:true,capture:true});
   refresh();
  }
  function tileErrors(provider,name){let n=0;provider.errorEvent.addEventListener(e=>{n++;if(n<=3||n%20===0){log(name+' tile error #'+n+': '+(e.message||'request failed'));if(n===1&&!renderReady)$('cesiumStatus').textContent=name+' imagery request failed. The underlying globe remains available.';}});}

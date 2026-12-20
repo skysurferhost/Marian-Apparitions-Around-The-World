@@ -462,7 +462,7 @@ function distinctLocationParts(values){const seen=new Set();return values.filter
   let mapMultiTouch = false;
   function isBareMapTarget(target){
     if(!(target instanceof Element))return false;
-    if(!target.closest('#mapLibreCanvas, #cesiumEarth'))return false;
+    if(!target.closest('#mapLibreCanvas'))return false;
     return !target.closest('button, a, iframe, input, .sat-pin, .map-marker, .maplibregl-marker, .maplibregl-control-container, .globe-controls, .view-switch, .explorer-style-switch, .info-panel, .map-notice, .map-diagnostic, .map-credits, .maplibre-globe-credit, .globe-top-label');
   }
   mapTapSurface.addEventListener('pointerdown',e=>{
